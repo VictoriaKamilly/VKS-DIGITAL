@@ -2087,3 +2087,235 @@ details[open] summary:after {
     scale:.9 1;
   }
 }
+
+/* PRIVACIDADE, IDENTIFICAÇÃO E ACESSIBILIDADE */
+
+/* Os links do menu passam sobre a faixa azul: branco puro garante o contraste */
+
+.topo nav:not(.fixo) div a:not(.bt) {
+  color:#fff;
+}
+
+.pula {
+  position:fixed;
+  z-index:30;
+  top:12px;
+  left:12px;
+  padding:12px 20px;
+  border-radius:8px;
+  background:var(--texto);
+  color:var(--fundo);
+  font-weight:600;
+}
+
+.pula:not(:focus) {
+  clip-path:inset(50%);
+  pointer-events:none;
+}
+
+#conteudo:focus {
+  outline:none;
+}
+
+/* Botão que pausa as janelas flutuantes e o feixe de luz */
+
+.topo>.pausar {
+  position:absolute;
+  z-index:3;
+  right:max(32px,calc(50% - 640px));
+  bottom:28px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:44px;
+  padding:0 16px 0 12px;
+  border:0;
+  border-radius:22px;
+  background:rgba(10,13,16,.82);
+  color:#fff;
+  font:600 15px/1 Inter,"Inter reserva","Segoe UI",sans-serif;
+  transition:background-color var(--t-rapido);
+}
+
+.topo>.pausar[hidden] {
+  display:none;
+}
+
+.pausar:hover {
+  background:var(--fundo);
+}
+
+.pausar:focus-visible {
+  outline:3px solid #fff;
+  outline-offset:3px;
+}
+
+.pausar svg {
+  width:20px;
+  fill:currentColor;
+}
+
+.pausar[aria-pressed=false] .pl2,.pausar[aria-pressed=true] .pa {
+  display:none;
+}
+
+.pausa .luz:before,.pausa .cena .jan {
+  animation-play-state:paused!important;
+}
+
+.leve .topo>.pausar {
+  display:none;
+}
+
+#contato .av {
+  margin:16px 0 0;
+  font-size:16px;
+  line-height:1.45;
+  color:var(--suave);
+}
+
+.av a,.texto p a {
+  color:var(--claro);
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+
+footer .leg {
+  margin-top:40px;
+  padding-top:24px;
+  border-top:1px solid var(--linha);
+  font-size:16px;
+  color:var(--suave);
+}
+
+.leg p,.leg ul {
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+
+.leg ul {
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px 28px;
+}
+
+.leg a {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 0;
+  color:var(--texto);
+}
+
+.leg a:hover {
+  color:var(--claro);
+}
+
+.leg svg {
+  width:22px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.7;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+.leg .ch {
+  fill:currentColor;
+  stroke:none;
+}
+
+[href*="wa.me"]:not(.bt) {
+  white-space:nowrap;
+}
+
+/* Páginas de texto */
+
+.cabeca {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:24px;
+  padding-top:32px;
+}
+
+.cabeca .lg {
+  display:block;
+  width:210px;
+}
+
+.cabeca .lk:before {
+  content:none;
+}
+
+.texto {
+  padding:88px 0 96px;
+}
+
+.texto>* {
+  max-width:760px;
+}
+
+.texto h1 {
+  font-size:60px;
+}
+
+.texto h2 {
+  margin:56px 0 0;
+  font-size:32px;
+  scroll-margin-top:32px;
+}
+
+.texto h3 {
+  margin:28px 0 0;
+  font-size:21px;
+}
+
+.texto p,.texto ul {
+  margin:14px 0 0;
+  color:var(--suave);
+}
+
+.texto ul {
+  padding-left:22px;
+}
+
+.texto li {
+  margin-top:8px;
+}
+
+.texto strong {
+  color:var(--texto);
+}
+
+@media(max-width:1180px) {
+  footer .leg {
+    flex-direction:column;
+    align-items:flex-start;
+    gap:12px;
+  }
+}
+
+@media(max-width:760px) {
+  .topo>.pausar {
+    right:20px;
+    bottom:16px;
+  }
+  .leg ul {
+    flex-direction:column;
+  }
+  .cabeca .lg {
+    width:150px;
+  }
+  .texto {
+    padding:56px 0 64px;
+  }
+  .texto h1 {
+    font-size:40px;
+  }
+  .texto h2 {
+    margin-top:44px;
+    font-size:27px;
+  }
+}

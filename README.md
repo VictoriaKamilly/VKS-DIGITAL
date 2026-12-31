@@ -46,6 +46,8 @@ Não copie o `nginx.conf` de novo depois do passo 5, porque isso apaga a configu
 | --- | --- |
 | Textos | `index.html` (cada seção tem um comentário com o nome) |
 | WhatsApp | `5583987617062` em `index.html`, `404.html` e `js/script.js` |
+| Política de Privacidade | `privacidade.html`. Se mudar os dados tratados, mude o texto e a data |
+| Identificação e e-mail | Rodapé de `index.html` e de `privacidade.html` |
 | Fonte | `fonts/inter.woff2`, servida pelo próprio site (licença em `fonts/OFL.txt`) |
 | Cores | `:root`, no início de `css/estilo.css` |
 | Animações | "MOVIMENTO E PROFUNDIDADE", em `css/estilo.css`, e "Movimento", em `js/script.js` |
