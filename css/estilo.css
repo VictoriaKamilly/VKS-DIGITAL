@@ -1281,21 +1281,6 @@ body {
   scroll-margin-top:60px;
 }
 
-/* Linha de progresso da leitura, na base do menu fixo */
-
-.topo nav:after {
-  content:"";
-  position:absolute;
-  bottom:var(--sobe);
-  left:50%;
-  width:100vw;
-  height:2px;
-  margin-left:-50vw;
-  background:linear-gradient(90deg,var(--azul),var(--claro));
-  transform-origin:0 50%;
-  scale:0 1;
-}
-
 nav div a:not(.bt) {
   position:relative;
   padding:8px 0;
@@ -1315,8 +1300,52 @@ nav div a:not(.bt):after {
   transition:scale .4s var(--curva);
 }
 
-nav div a:not(.bt):hover:after,nav div a[aria-current]:after {
+nav div a:not(.bt):hover:after {
   scale:1 1;
+}
+
+/* Com o script, um traço só desliza entre os links: segue o mouse e
+   volta para a seção atual. O sublinhado acima fica de reserva. */
+
+.guia {
+  position:relative;
+}
+
+.guia a:not(.bt):after {
+  display:none;
+}
+
+.guia a:not(.bt) {
+  transition:color var(--t-medio);
+}
+
+.fixo .guia a:not(.bt,.ativo) {
+  color:var(--suave);
+}
+
+.traco {
+  position:absolute;
+  left:0;
+  bottom:0;
+  width:100px;
+  height:2px;
+  border-radius:2px;
+  background:#fff;
+  transform-origin:0 50%;
+  opacity:0;
+  pointer-events:none;
+}
+
+.fixo .traco {
+  background:var(--claro);
+}
+
+.traco.on {
+  opacity:1;
+}
+
+.traco.desliza {
+  transition:transform .55s var(--curva),opacity .3s,background-color var(--t-medio);
 }
 
 /* Luz e profundidade */
@@ -1990,10 +2019,6 @@ details[open] summary:after {
       animation-timeline:scroll(root);
       animation-range:0 900px;
     }
-    .topo nav:after {
-      animation:progresso linear both;
-      animation-timeline:scroll(root);
-    }
     #contato {
       view-timeline:--contato block;
     }
@@ -2148,12 +2173,6 @@ details[open] summary:after {
   }
   60% {
     translate:0 3px;
-  }
-}
-
-@keyframes progresso {
-  to {
-    scale:1 1;
   }
 }
 

@@ -28,10 +28,29 @@ new IntersectionObserver(([e])=>nav.classList.toggle('fixo',!e.isIntersecting)).
 // O movimento continuo do topo para quando ele sai da tela
 new IntersectionObserver(([e])=>topo.classList.toggle('fora',!e.isIntersecting)).observe(topo);
 
-// Marca no menu a secao que esta no meio da tela
-const links=[...document.querySelectorAll('.topo nav div a[href^="#"]')];
-const secao=new IntersectionObserver(es=>es.forEach(e=>{const a=links.find(l=>l.hash==='#'+e.target.id);
- if(a)e.isIntersecting?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')}),{rootMargin:'-45% 0px -54% 0px'});
+// Menu: um traco so, que segue o mouse (ou o teclado) e volta para a secao do meio da tela
+const lista=$('.topo nav div'),links=[...lista.querySelectorAll('a[href^="#"]')],traco=document.createElement('i');
+traco.className='traco';traco.setAttribute('aria-hidden','true');lista.append(traco);lista.classList.add('guia');
+let atual=null,apontado=null,indo=null,prazo=0;
+function guia(){const a=apontado||indo||atual;links.forEach(l=>l.classList.toggle('ativo',l===a));
+ if(!a||!a.offsetWidth){traco.classList.remove('on');return}
+ // Se estava escondido, aparece ja no lugar em vez de atravessar o menu
+ const surge=!traco.classList.contains('on')&&getComputedStyle(traco).opacity<.05;
+ if(surge)traco.classList.remove('desliza');
+ traco.style.transform=`translate(${a.offsetLeft}px,${a.offsetTop+a.offsetHeight-lista.offsetHeight-2}px) scaleX(${a.offsetWidth/100})`;
+ if(surge)traco.offsetWidth;
+ traco.classList.add('desliza','on')}
+const aponta=e=>{const a=links.find(l=>l.contains(e.target))||(e.target.closest('.bt')?null:apontado);if(a!==apontado){apontado=a;guia()}};
+const larga=()=>{apontado=null;guia()};
+lista.addEventListener('pointerover',e=>{if(e.pointerType!=='touch')aponta(e)});lista.addEventListener('pointerleave',larga);
+lista.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))aponta(e)});lista.addEventListener('focusout',larga);
+// Ao clicar, o traco espera no destino enquanto a pagina rola ate la
+const chegou=()=>{clearTimeout(prazo);if(indo){indo=null;guia()}};
+links.forEach(l=>l.addEventListener('click',()=>{indo=l;clearTimeout(prazo);prazo=setTimeout(chegou,1600);guia()}));
+addEventListener('scrollend',chegou);addEventListener('resize',guia);document.fonts?.ready.then(guia);
+const secao=new IntersectionObserver(es=>{es.forEach(e=>{const a=links.find(l=>l.hash==='#'+e.target.id);if(!a)return;
+ if(e.isIntersecting){atual?.removeAttribute('aria-current');atual=a;a.setAttribute('aria-current','true')}
+ else{a.removeAttribute('aria-current');if(atual===a)atual=null}});guia()},{rootMargin:'-45% 0px -54% 0px'});
 document.querySelectorAll('section[id]').forEach(s=>secao.observe(s));
 
 // ---- Entrada durante a rolagem ----
@@ -101,7 +120,7 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!calmo){
   if(!leve){
    if(!anel.classList.contains('on')){mAnel.x=mAnel.tx=x;mAnel.y=mAnel.ty=y;mAnel.aplica(mAnel);anel.classList.add('on')}
    leva(mAnel,x,y);
-   anel.dataset.tipo=em.closest('input,textarea')?'campo':uso?.matches('.lk')?'abre':uso?'clica':'';
+   anel.dataset.tipo=em.closest('input,textarea,.guia a:not(.bt)')?'campo':uso?.matches('.lk')?'abre':uso?'clica':'';
    anel.dataset.fundo=em.closest('#sobre')?'claro':'';
    leva(mTopo,...(em.closest('.topo')?[(x/innerWidth*2-1)*100,(y/innerHeight*2-1)*100]:[0,0]))}
   imas.forEach(({el,m})=>{const r=el.getBoundingClientRect(),dx=x-(r.left+r.width/2-m.x),dy=y-(r.top+r.height/2-m.y);
