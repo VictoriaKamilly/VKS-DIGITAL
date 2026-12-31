@@ -1,3 +1,21 @@
+@font-face {
+  font-family:Inter;
+  src:url(../fonts/inter.woff2) format("woff2");
+  font-weight:400 750;
+  font-display:swap;
+}
+
+/* Arial com as medidas da Inter: se ela demorar, o texto não salta na troca */
+
+@font-face {
+  font-family:"Inter reserva";
+  src:local("Arial");
+  ascent-override:90.49%;
+  descent-override:22.56%;
+  line-gap-override:0%;
+  size-adjust:107.06%;
+}
+
 :root {
   --fundo:#0A0D10;
   --sup:#1D2A3A;
@@ -21,7 +39,7 @@ body {
   margin:0;
   background:var(--fundo);
   color:var(--texto);
-  font:400 19px/1.55 Inter,"Segoe UI",sans-serif;
+  font:400 19px/1.55 Inter,"Inter reserva","Segoe UI",sans-serif;
 }
 
 a {
@@ -564,12 +582,6 @@ a:focus-visible,summary:focus-visible {
   color:#9CC3EC;
 }
 
-nav div a:not(.bt):hover {
-  text-decoration:underline;
-  text-underline-offset:6px;
-  text-decoration-thickness:2px;
-}
-
 summary:hover {
   color:#9CC3EC;
 }
@@ -667,7 +679,7 @@ form label small {
 
 input,select,textarea {
   width:100%;
-  font:400 18px/1.4 Inter,"Segoe UI",sans-serif;
+  font:400 18px/1.4 Inter,"Inter reserva","Segoe UI",sans-serif;
   color:var(--texto);
   background:var(--sup);
   border:1.5px solid #6B7D92;
@@ -1162,4 +1174,899 @@ form .bt {
 
 img[width] {
   height:auto;
+}
+
+
+/* MOVIMENTO E PROFUNDIDADE
+   Regra da casa: só transform, translate, scale e opacity se movem, porque
+   a placa de vídeo cuida deles sem redesenhar a página. As entradas na
+   rolagem ficam em js/script.js e usam os valores abaixo. */
+
+:root {
+  --claro:#9CC3EC;
+  --curva:cubic-bezier(.16,1,.3,1);
+  --vai-vem:cubic-bezier(.45,0,.55,1);
+  --mola:cubic-bezier(.34,1.7,.5,1);
+  --t-rapido:.14s;
+  --t-medio:.28s;
+  --t-longo:.8s;
+  --passo:.07s;
+  --dist:48px;
+  --escala-hover:1.035;
+  --escala-toque:.95;
+}
+
+/* Cursores */
+
+a,button,summary,select,label {
+  cursor:pointer;
+}
+
+:disabled {
+  cursor:not-allowed!important;
+}
+
+body {
+  overflow-x:clip;
+}
+
+.ln,.ln>span {
+  display:block;
+}
+
+/* Menu fixo: transparente no topo, com fundo depois que a página rola */
+
+.topo nav {
+  position:fixed;
+  z-index:10;
+  top:0;
+  left:0;
+  right:0;
+  --sobe:-16px;
+  transition:translate var(--t-medio) var(--curva);
+}
+
+.topo nav:before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  top:0;
+  bottom:var(--sobe);
+  left:50%;
+  width:100vw;
+  margin-left:-50vw;
+  background:rgba(10,13,16,.97);
+  border-bottom:1px solid var(--linha);
+  opacity:0;
+  transition:opacity var(--t-medio);
+}
+
+.topo nav.fixo {
+  translate:0 var(--sobe);
+}
+
+.topo nav.fixo:before {
+  opacity:1;
+}
+
+.fixo .bt.e {
+  background:var(--azul);
+}
+
+.fixo .bt.e:hover {
+  background:var(--azul2);
+}
+
+.fixo .bt.e:active {
+  background:#1C4A7C;
+}
+
+.topo .c {
+  padding-top:249px;
+}
+
+#projetos {
+  scroll-margin-top:100px;
+}
+
+#como {
+  padding-top:60px;
+  scroll-margin-top:60px;
+}
+
+nav div a:not(.bt) {
+  position:relative;
+  padding:8px 0;
+  transition:color var(--t-medio);
+}
+
+nav div a:not(.bt):hover {
+  text-decoration:underline;
+  text-underline-offset:6px;
+  text-decoration-thickness:2px;
+}
+
+/* Com o script, um traço só desliza entre os links: segue o mouse e volta para a seção atual */
+
+.guia {
+  position:relative;
+}
+
+.guia a:not(.bt):hover {
+  text-decoration:none;
+}
+
+.fixo .guia a:not(.bt,.ativo) {
+  color:var(--suave);
+}
+
+.traco {
+  position:absolute;
+  left:0;
+  bottom:0;
+  width:100px;
+  height:2px;
+  border-radius:2px;
+  background:#fff;
+  transform-origin:0 50%;
+  opacity:0;
+  pointer-events:none;
+}
+
+.fixo .traco {
+  background:var(--claro);
+}
+
+.traco.on {
+  opacity:1;
+}
+
+.traco.desliza {
+  transition:transform .4s var(--curva),opacity .2s;
+}
+
+/* Luz e profundidade */
+
+.topo {
+  background:radial-gradient(46% 58% at 16% 46%,rgba(43,108,176,.17),transparent);
+}
+
+.topo:before {
+  right:-330px;
+  background:linear-gradient(195deg,#3175BD,var(--azul) 45%,#2866A8);
+  clip-path:polygon(calc(100% - 760px) 0,100% 0,100% 100%,calc(100% - 1057px) 100%);
+}
+
+.topo:after {
+  right:-330px;
+  background:linear-gradient(195deg,#2A67AA,var(--azul2) 45%,#1F5288);
+  clip-path:polygon(calc(100% - 470px) 0,100% 0,100% 100%,calc(100% - 767px) 100%);
+}
+
+.cena {
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+
+.cena .jan {
+  pointer-events:auto;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 24px 50px -8px rgba(4,10,18,.6);
+}
+
+.luz {
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:calc(100% - 727px);
+  right:-330px;
+  overflow:hidden;
+  pointer-events:none;
+  transform:skewX(-18.27deg);
+  transform-origin:0 100%;
+}
+
+.topo>.luz {
+  z-index:1;
+}
+
+.luz:before {
+  content:"";
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:0;
+  width:260px;
+  background:linear-gradient(90deg,transparent,rgba(156,195,236,.2),transparent);
+  transform:translateX(-300px);
+}
+
+.topo .bts .bt:first-child {
+  box-shadow:0 14px 36px -10px rgba(43,108,176,.85);
+}
+
+#servicos {
+  background:radial-gradient(50% 70% at 84% 0,rgba(43,108,176,.15),transparent);
+}
+
+#como {
+  background:radial-gradient(56% 60% at 90% 78%,rgba(43,108,176,.13),transparent);
+}
+
+#duvidas {
+  background:radial-gradient(50% 60% at 12% 100%,rgba(43,108,176,.13),transparent);
+}
+
+#contato {
+  background:linear-gradient(200deg,#2F72B9,var(--azul) 40%,#2866A8);
+}
+
+/* A placa clara é separada do texto para se abrir sem redesenhar nada */
+
+#sobre {
+  position:relative;
+  background:none;
+}
+
+#sobre:before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:var(--texto);
+}
+
+#sobre .w {
+  position:relative;
+}
+
+.dest {
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(150deg,#22324A,var(--sup) 55%,#19242F);
+  box-shadow:inset 0 0 0 1px rgba(156,195,236,.09);
+}
+
+.dest>* {
+  position:relative;
+}
+
+.dest:before,.fases li:before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(150deg,rgba(156,195,236,.13),transparent 70%);
+  opacity:0;
+  transition:opacity var(--t-medio);
+  pointer-events:none;
+}
+
+.fases li {
+  position:relative;
+  background:linear-gradient(170deg,#223246,var(--sup) 60%);
+}
+
+.fases li:nth-child(4) {
+  background:linear-gradient(170deg,#3175BD,var(--azul) 55%,#2866A8);
+}
+
+form,.ok {
+  box-shadow:0 30px 60px -20px rgba(6,16,30,.65);
+}
+
+/* Janelas dos projetos: borda que acende */
+
+.dest .jan,.dois .jan {
+  position:relative;
+}
+
+.dest .jan:after,.dois .jan:after {
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  background:linear-gradient(180deg,rgba(255,255,255,.14),transparent 45%);
+  box-shadow:inset 0 0 0 1.5px rgba(156,195,236,.6);
+  opacity:0;
+  transition:opacity var(--t-medio);
+  pointer-events:none;
+}
+
+/* O card inteiro leva ao projeto; o link continua sendo um só */
+
+.dois>div {
+  position:relative;
+}
+
+.dest>div:last-child {
+  position:static;
+}
+
+.lk:before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+}
+
+.dest:has(.lk:focus-visible),.dois>div:has(.lk:focus-visible) {
+  outline:3px solid #6FA4DC;
+  outline-offset:6px;
+  border-radius:16px;
+}
+
+/* Botões, links e campos */
+
+.bt {
+  position:relative;
+  overflow:hidden;
+  transition:background-color var(--t-rapido),box-shadow var(--t-rapido),scale var(--t-medio) var(--mola);
+}
+
+.bt:after {
+  content:"";
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:0;
+  width:50%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.26),transparent);
+  transform:translateX(-130%) skewX(-18deg);
+  pointer-events:none;
+}
+
+.bt svg {
+  flex:none;
+  transition:translate var(--t-medio) var(--mola),rotate var(--t-medio) var(--mola);
+}
+
+.lk {
+  border-bottom:0;
+  background:linear-gradient(var(--claro),var(--claro)) 0 100%/0 2px no-repeat,linear-gradient(var(--azul),var(--azul)) 0 100%/100% 2px no-repeat;
+  transition:color var(--t-rapido),background-size var(--t-medio) var(--curva);
+}
+
+.lk:hover {
+  background-size:100% 2px,100% 2px;
+}
+
+footer .r a {
+  transition:color var(--t-rapido);
+}
+
+footer .r a:hover {
+  color:var(--claro);
+}
+
+.abre {
+  border-radius:8px;
+  transition:background-color var(--t-rapido),scale var(--t-medio) var(--mola);
+}
+
+input,select,textarea {
+  transition:border-color var(--t-rapido),background-color var(--t-rapido);
+}
+
+input:hover,select:hover,textarea:hover {
+  border-color:var(--claro);
+}
+
+input:focus,select:focus,textarea:focus {
+  background-color:#22324A;
+}
+
+/* Ao chegar pelo teclado, o item para abaixo do menu fixo e longe do pé da tela */
+
+input,select,textarea,summary,.lk,main .bt,form .bt {
+  scroll-margin:110px 0 40px;
+}
+
+form label {
+  transition:color var(--t-rapido);
+}
+
+.cp:focus-within label {
+  color:var(--claro);
+}
+
+summary {
+  position:relative;
+  transition:color var(--t-rapido),translate var(--t-medio) var(--curva);
+}
+
+summary:after,details[open] summary:after {
+  content:"";
+  flex:none;
+  width:16px;
+  height:16px;
+  margin-top:8px;
+  background:linear-gradient(#6FA4DC,#6FA4DC) center/16px 2px no-repeat,linear-gradient(#6FA4DC,#6FA4DC) center/2px 16px no-repeat;
+  transition:background-size var(--t-medio) var(--curva),rotate .4s var(--curva);
+}
+
+details[open] summary:after {
+  background-size:16px 2px,2px 0;
+  rotate:180deg;
+}
+
+/* Disco com seta que acompanha o mouse sobre os projetos com link */
+
+.disco {
+  position:absolute;
+  z-index:2;
+  top:-34px;
+  left:-34px;
+  width:68px;
+  height:68px;
+  pointer-events:none;
+}
+
+.dest>.disco {
+  position:absolute;
+}
+
+.disco i {
+  display:grid;
+  place-items:center;
+  height:100%;
+  border-radius:50%;
+  background:var(--azul);
+  box-shadow:0 8px 24px rgba(4,10,18,.5);
+  scale:0;
+  transition:scale var(--t-medio) var(--curva);
+}
+
+.disco svg {
+  width:26px;
+}
+
+.disco.on i {
+  scale:1;
+}
+
+.disco.on.aperta i {
+  scale:.85;
+}
+
+/* Menu do celular */
+
+#menu {
+  display:flex;
+  visibility:hidden;
+  opacity:0;
+  transition:opacity .2s,visibility 0s .2s;
+}
+
+.menu #menu {
+  visibility:visible;
+  opacity:1;
+  transition:opacity .2s;
+}
+
+#menu .ls a {
+  transition:color var(--t-rapido);
+}
+
+@media(hover:hover) {
+  .abre:hover {
+    background:rgba(255,255,255,.12);
+  }
+  .bt:hover {
+    box-shadow:0 12px 28px -10px rgba(20,60,110,.95);
+  }
+  .bt.o:hover {
+    box-shadow:inset 0 0 0 1.5px var(--claro);
+  }
+  .topo .bts .bt:first-child:hover {
+    box-shadow:0 18px 44px -8px rgba(43,108,176,1);
+  }
+  #menu .ls a:hover {
+    color:var(--claro);
+  }
+  .dest:hover:before,.fases li:hover:before,.dest:hover .jan:after,.dois>div:hover .jan:after {
+    opacity:1;
+  }
+}
+
+@media(max-width:1180px) {
+  #como {
+    padding-top:40px;
+    scroll-margin-top:70px;
+  }
+  .topo .c {
+    padding-top:197px;
+  }
+  .topo:before {
+    clip-path:polygon(calc(100% - 500px) 0,100% 0,100% 100%,calc(100% - 738px) 100%);
+  }
+  .topo:after {
+    clip-path:polygon(calc(100% - 330px) 0,100% 0,100% 100%,calc(100% - 568px) 100%);
+  }
+  .luz {
+    left:calc(100% - 408px);
+  }
+}
+
+@media(max-width:900px) {
+  .topo .c {
+    padding-top:200px;
+  }
+}
+
+@media(max-width:760px) {
+  :root {
+    --dist:32px;
+  }
+  #como {
+    padding-top:20px;
+    scroll-margin-top:80px;
+  }
+  .topo nav {
+    --sobe:-8px;
+  }
+  .topo .c {
+    padding-top:124px;
+  }
+  .topo:before {
+    clip-path:polygon(calc(100% - 520px) 0,100% 0,100% 100%,calc(100% - 659px) 100%);
+  }
+  .topo:after {
+    clip-path:polygon(calc(100% - 380px) 0,100% 0,100% 100%,calc(100% - 519px) 100%);
+  }
+  .luz {
+    top:590px;
+    left:calc(100% - 329px);
+  }
+  summary:after,details[open] summary:after {
+    margin-top:0;
+  }
+}
+
+/* O script só marca com .rv o que ainda está fora da tela */
+
+.rv {
+  opacity:0;
+}
+
+@media print {
+  .rv {
+    opacity:1;
+  }
+}
+
+/* Palavras dos títulos: cada uma sobe de dentro da própria linha */
+
+.pl {
+  display:inline-block;
+  clip-path:inset(-.1em -.2em -.16em);
+}
+
+.pl>span {
+  display:inline-block;
+}
+
+/* Movimento reduzido: nada se desloca, o conteúdo só clareia */
+
+@media(prefers-reduced-motion:reduce) {
+  html {
+    scroll-behavior:auto;
+  }
+  *,*:before,*:after {
+    transition-property:color,background-color,border-color,opacity!important;
+  }
+}
+
+@media(prefers-reduced-motion:no-preference) {
+  .ln {
+    clip-path:inset(-.1em -.2em -.16em);
+  }
+  .ln>span {
+    animation:linha .9s var(--curva) both;
+  }
+  .ln:nth-child(2)>span {
+    animation-delay:.07s;
+  }
+  .ln:nth-child(3)>span {
+    animation-delay:.14s;
+  }
+  .topo nav {
+    animation:surge .5s backwards;
+  }
+  .topo .c p,.nao .c p {
+    animation:entra .8s .12s var(--curva) backwards;
+  }
+  .topo .bts .bt,.nao .bts .bt {
+    animation:entra .8s .2s var(--curva) backwards;
+  }
+  .topo .bts .bt:last-child,.nao .bts .bt:last-child {
+    animation-delay:.27s;
+  }
+  .nao h1 {
+    animation:entra .8s var(--curva) backwards;
+  }
+  .topo .bts .bt:first-child:after {
+    animation:brilho 1s 1.1s ease-in-out;
+  }
+  .topo {
+    --inc:-297px;
+  }
+  .topo:before {
+    animation:faixa 1s var(--curva) backwards;
+  }
+  .topo:after {
+    animation:faixa 1s .1s var(--curva) backwards;
+  }
+  .j1 {
+    animation:janela 1.2s .08s var(--curva) backwards,flutua 8s 1.4s var(--vai-vem) infinite;
+  }
+  .j2 {
+    animation:janela 1.2s .2s var(--curva) backwards,flutua 6.5s 1.5s var(--vai-vem) infinite reverse;
+  }
+  .luz:before {
+    animation:luz 9s 1.4s ease-in-out infinite;
+  }
+  .fora .luz:before,.fora .jan {
+    animation-play-state:paused;
+  }
+  .leve .luz:before,.leve .cena .jan {
+    animation:none;
+  }
+
+  /* Ícones: a parte azul se mexe no hover */
+  .ic {
+    overflow:visible;
+    transition:translate var(--t-medio) var(--mola);
+  }
+  .ic path {
+    transform-box:fill-box;
+  }
+  .tres>div:nth-child(1) path+path {
+    transform-origin:0 50%;
+  }
+  .jan,.fases li,.dois>div,.dest {
+    transition:translate var(--t-medio) var(--curva),scale var(--t-rapido);
+  }
+  .tela img {
+    transform-origin:50% 0;
+    transition:scale .5s var(--curva);
+  }
+  .ok {
+    animation:entra .5s var(--curva);
+  }
+  .ruim .er {
+    animation:aviso .25s var(--curva);
+  }
+  .ruim input,.ruim select {
+    animation:nega .35s;
+  }
+  .menu #menu .ls a,.menu #menu .bt,.menu #menu small {
+    animation:entra .5s var(--curva) backwards;
+  }
+  .menu #menu .ls a:nth-child(2) {
+    animation-delay:.04s;
+  }
+  .menu #menu .ls a:nth-child(3) {
+    animation-delay:.08s;
+  }
+  .menu #menu .ls a:nth-child(4) {
+    animation-delay:.12s;
+  }
+  .menu #menu .bt,.menu #menu small {
+    animation-delay:.16s;
+  }
+  @media(hover:hover) {
+    .bt:hover {
+      scale:var(--escala-hover);
+    }
+    .bt:hover:after {
+      transform:translateX(230%) skewX(-18deg);
+      transition:transform .6s var(--curva);
+    }
+    .bt:hover svg {
+      translate:2px -1px;
+      rotate:-8deg;
+    }
+    summary:hover {
+      translate:8px 0;
+    }
+    summary:hover:before {
+      content:"";
+      position:absolute;
+      inset:0 0 0 -9px;
+    }
+    .fases li:hover {
+      clip-path:polygon(0 0,calc(100% - 30px) 0,100% 30px,100% calc(100% + 9px),0 calc(100% + 9px));
+    }
+    .fases li:hover:after {
+      content:"";
+      position:absolute;
+      inset:100% 0 auto;
+      height:9px;
+    }
+    .tres>div:hover .ic {
+      translate:0 -6px;
+    }
+    .tres>div:nth-child(1):hover path+path {
+      animation:estica .45s var(--curva);
+    }
+    .tres>div:nth-child(2):hover path+path {
+      animation:encaixa .45s var(--mola);
+    }
+    .tres>div:nth-child(3):hover path+path {
+      animation:fala .5s var(--vai-vem);
+    }
+    .dest:hover .jan,.dois>div:hover .jan,.fases li:hover {
+      translate:0 -8px;
+    }
+    .dest:hover .tela img,.dois>div:hover .tela img {
+      scale:var(--escala-hover);
+    }
+  }
+  .bt:active,.abre:active {
+    scale:var(--escala-toque);
+    transition-duration:.07s;
+  }
+  .dest:has(.lk:active) .jan,.dois>div:has(.lk:active) .jan {
+    scale:.975;
+  }
+
+  /* Quem encolhe ou anda no lugar mantém a área de clique: sem isto, o
+     elemento sai de baixo do mouse na borda e o clique se perde */
+  .bt:active {
+    overflow:visible;
+  }
+  .bt:active:after {
+    opacity:0;
+  }
+  .bt:active:before,.abre:active:before {
+    content:"";
+    position:absolute;
+    inset:-20% -7%;
+  }
+  @supports(animation-timeline:view()) {
+    .cena {
+      animation:afasta linear both;
+      animation-timeline:scroll(root);
+      animation-range:0 900px;
+    }
+    #sobre:before {
+      animation:abre-placa linear both;
+      animation-timeline:view();
+      animation-range:cover 0% cover 32%;
+    }
+  }
+  @supports(interpolate-size:allow-keywords) {
+    details {
+      interpolate-size:allow-keywords;
+    }
+    details::details-content {
+      display:flow-root;
+      height:0;
+      opacity:0;
+      overflow:clip;
+      transition:height .3s var(--curva),opacity .2s,content-visibility .3s allow-discrete;
+    }
+    details[open]::details-content {
+      height:auto;
+      opacity:1;
+    }
+  }
+}
+
+@media(prefers-reduced-motion:no-preference) and (max-width:1180px) {
+  .topo {
+    --inc:-238px;
+  }
+}
+
+@media(prefers-reduced-motion:no-preference) and (max-width:760px) {
+  .topo {
+    --inc:-139px;
+  }
+}
+
+/* A abertura parte de opacidade baixa, nunca de zero: o navegador conta o conteúdo como exibido desde o primeiro quadro */
+
+@keyframes entra {
+  from {
+    opacity:.15;
+    translate:0 28px;
+  }
+}
+
+@keyframes linha {
+  from {
+    translate:0 70%;
+  }
+}
+
+@keyframes surge {
+  from {
+    opacity:0;
+  }
+}
+
+@keyframes faixa {
+  from {
+    translate:var(--inc) 100%;
+  }
+}
+
+@keyframes janela {
+  from {
+    opacity:.15;
+    translate:70px 120px;
+    scale:.9;
+    transform:perspective(1100px) rotateX(24deg) rotateY(-18deg);
+  }
+}
+
+@keyframes flutua {
+  50% {
+    translate:0 -12px;
+  }
+}
+
+@keyframes brilho {
+  to {
+    transform:translateX(230%) skewX(-18deg);
+  }
+}
+
+@keyframes luz {
+  60%,100% {
+    transform:translateX(1100px);
+  }
+}
+
+@keyframes estica {
+  from {
+    scale:0 1;
+  }
+}
+
+@keyframes encaixa {
+  from {
+    translate:14px -14px;
+    scale:.7;
+  }
+}
+
+@keyframes fala {
+  30% {
+    translate:0 -8px;
+  }
+  60% {
+    translate:0 3px;
+  }
+}
+
+@keyframes aviso {
+  from {
+    opacity:0;
+    translate:0 -6px;
+  }
+}
+
+@keyframes nega {
+  25% {
+    translate:-6px 0;
+  }
+  50% {
+    translate:5px 0;
+  }
+  75% {
+    translate:-3px 0;
+  }
+}
+
+@keyframes afasta {
+  to {
+    translate:0 90px;
+  }
+}
+
+@keyframes abre-placa {
+  from {
+    scale:.9 1;
+  }
 }
