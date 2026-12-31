@@ -95,6 +95,9 @@ fila.forEach(({el,tipo})=>{el.dataset.entra=tipo;el.classList.add('rv');
 // Quem navega pelo teclado nunca chega a um item ainda escondido
 document.addEventListener('focusin',e=>{for(let el=e.target.closest('.rv');el;el=el.parentElement.closest('.rv')){mostra.unobserve(el);el.classList.remove('rv')}});
 
+// Ao chegar com Tab, o campo aparece inteiro (o navegador so garante a primeira linha do texto)
+document.addEventListener('keyup',e=>{if(e.key==='Tab'&&e.target.matches('textarea'))e.target.scrollIntoView({block:'nearest'})});
+
 // Se o aparelho nao segura o movimento do topo, os efeitos continuos sao desligados
 if(!calmo&&!leve)setTimeout(()=>{let n=0,antes=0,lentos=0;const mede=t=>{if(document.hidden)return;if(n++&&t-antes>26)lentos++;antes=t;
  if(n<45)requestAnimationFrame(mede);else if(lentos>18)raiz.classList.add('leve')};requestAnimationFrame(mede)},1500);
@@ -112,10 +115,14 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!calmo){
   quadro=vivas.size?requestAnimationFrame(anda):0}
  // Mede na entrada e de novo se a pagina rolar; devolve a posicao do mouse de -1 a 1
  let rolou=0;addEventListener('scroll',()=>rolou++,{passive:true});
- function segue(el,anda,sai){let r,v=-1,ox=0,oy=0;
-  el.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;if(v!==rolou){r=el.getBoundingClientRect();v=rolou}
-   ox=e.clientX-r.left;oy=e.clientY-r.top;anda(ox/r.width*2-1,oy/r.height*2-1,ox,oy)});
-  el.addEventListener('pointerleave',()=>{v=-1;sai()})}
+ function segue(el,anda,sai){let r,v=-1,cx=0,cy=0,dentro=false;
+  const vai=()=>{if(v!==rolou){r=el.getBoundingClientRect();v=rolou}
+   const ox=cx-r.left,oy=cy-r.top;anda(ox/r.width*2-1,oy/r.height*2-1,ox,oy)};
+  const solta=()=>{v=-1;dentro=false;sai()};
+  el.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;cx=e.clientX;cy=e.clientY;dentro=true;vai()});
+  el.addEventListener('pointerleave',solta);
+  // Com o mouse parado e a pagina rolando, o elemento continua acompanhando o cursor
+  addEventListener('scroll',()=>{if(!dentro)return;vai();if(cy<r.top||cy>r.bottom)solta()},{passive:true})}
  const px=v=>v.toFixed(2)+'px',gr=v=>v.toFixed(2)+'deg';
 
  // Botoes magneticos: so os que tem data-ima no HTML
@@ -129,12 +136,16 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!calmo){
  topo.addEventListener('pointerleave',()=>leva(mTopo,0,0));
 
  // Cards de projeto: a janela inclina, e os que tem link mostram o disco com a seta
- document.querySelectorAll('.dest,.dois>div').forEach(el=>{const jan=el.querySelector('.jan');let disco;
+ document.querySelectorAll('.dest,.dois>div').forEach(el=>{const jan=el.querySelector('.jan');let disco,area;
   const m=mola(220,22,m=>{jan.style.transform=m.x||m.y?`perspective(1000px) rotateX(${gr(-m.y)}) rotateY(${gr(m.x)})`:''});
   if(el.querySelector('.lk')){disco=document.createElement('div');disco.className='disco';disco.setAttribute('aria-hidden','true');
    disco.innerHTML='<i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M6 18L18 6M8 6H18V16"/></svg></i>';el.prepend(disco);
    el.addEventListener('pointerdown',()=>disco.classList.add('aperta'));addEventListener('pointerup',()=>disco.classList.remove('aperta'))}
   segue(el,(x,y,ox,oy)=>{if(!raiz.classList.contains('leve'))leva(m,x*6,y*5);
-   if(disco){disco.style.transform=`translate3d(${px(ox)},${px(oy)},0)`;disco.classList.add('on')}},
-   ()=>{leva(m,0,0);disco?.classList.remove('on')})});
+   if(!disco)return;
+   // O disco so aparece sobre a imagem do projeto, para nunca cobrir o texto nem o link
+   if(!area){const c=el.getBoundingClientRect(),j=jan.getBoundingClientRect();area=[j.left-c.left+34,j.right-c.left-34,j.top-c.top,j.bottom-c.top-34]}
+   disco.style.transform=`translate3d(${px(ox)},${px(oy)},0)`;
+   disco.classList.toggle('on',ox>area[0]&&ox<area[1]&&oy>area[2]&&oy<area[3])},
+   ()=>{area=null;leva(m,0,0);disco?.classList.remove('on')})});
 }

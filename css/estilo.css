@@ -1554,6 +1554,12 @@ input:focus,select:focus,textarea:focus {
   background-color:#22324A;
 }
 
+/* Ao chegar pelo teclado, o item para abaixo do menu fixo e longe do pé da tela */
+
+input,select,textarea,summary,.lk,main .bt,form .bt {
+  scroll-margin:110px 0 40px;
+}
+
 form label {
   transition:color var(--t-rapido);
 }
@@ -1563,6 +1569,7 @@ form label {
 }
 
 summary {
+  position:relative;
   transition:color var(--t-rapido),translate var(--t-medio) var(--curva);
 }
 
@@ -1861,6 +1868,20 @@ details[open] summary:after {
     summary:hover {
       translate:8px 0;
     }
+    summary:hover:before {
+      content:"";
+      position:absolute;
+      inset:0 0 0 -9px;
+    }
+    .fases li:hover {
+      clip-path:polygon(0 0,calc(100% - 30px) 0,100% 30px,100% calc(100% + 9px),0 calc(100% + 9px));
+    }
+    .fases li:hover:after {
+      content:"";
+      position:absolute;
+      inset:100% 0 auto;
+      height:9px;
+    }
     .tres>div:hover .ic {
       translate:0 -6px;
     }
@@ -1884,8 +1905,22 @@ details[open] summary:after {
     scale:var(--escala-toque);
     transition-duration:.07s;
   }
-  .dest:has(.lk:active),.dois>div:has(.lk:active) {
-    scale:.985;
+  .dest:has(.lk:active) .jan,.dois>div:has(.lk:active) .jan {
+    scale:.975;
+  }
+
+  /* Quem encolhe ou anda no lugar mantém a área de clique: sem isto, o
+     elemento sai de baixo do mouse na borda e o clique se perde */
+  .bt:active {
+    overflow:visible;
+  }
+  .bt:active:after {
+    opacity:0;
+  }
+  .bt:active:before,.abre:active:before {
+    content:"";
+    position:absolute;
+    inset:-20% -7%;
   }
   @supports(animation-timeline:view()) {
     .cena {
