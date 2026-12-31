@@ -1165,9 +1165,45 @@ img[width] {
    dentro de prefers-reduced-motion:no-preference.
    ------------------------------------------------------------------ */
 
+/* Padrão de movimento: todas as animações usam estes valores */
+
 :root {
-  --curva:cubic-bezier(.16,1,.3,1);
   --claro:#9CC3EC;
+
+  /* curvas: chegada, ida e volta, e mola */
+  --curva:cubic-bezier(.16,1,.3,1);
+  --vai-vem:cubic-bezier(.45,0,.55,1);
+  --mola:cubic-bezier(.34,1.56,.64,1);
+
+  /* durações: resposta, estado e entrada */
+  --t-rapido:.2s;
+  --t-medio:.45s;
+  --t-longo:1s;
+
+  /* intervalo entre itens de um grupo e entre palavras de um título */
+  --passo:.075s;
+  --passo-palavra:.055s;
+
+  /* deslocamentos e escalas */
+  --dist:44px;
+  --recuo:60px;
+  --sobe-hover:-8px;
+  --escala-hover:1.03;
+  --escala-toque:.96;
+}
+
+/* Cursores */
+
+a,button,summary,select,label {
+  cursor:pointer;
+}
+
+:disabled {
+  cursor:not-allowed!important;
+}
+
+body {
+  overflow-x:clip;
 }
 
 .ln,.ln>span {
@@ -1238,6 +1274,26 @@ img[width] {
 
 #projetos {
   scroll-margin-top:100px;
+}
+
+#como {
+  padding-top:60px;
+  scroll-margin-top:60px;
+}
+
+/* Linha de progresso da leitura, na base do menu fixo */
+
+.topo nav:after {
+  content:"";
+  position:absolute;
+  bottom:var(--sobe);
+  left:50%;
+  width:100vw;
+  height:2px;
+  margin-left:-50vw;
+  background:linear-gradient(90deg,var(--azul),var(--claro));
+  transform-origin:0 50%;
+  scale:0 1;
 }
 
 nav div a:not(.bt) {
@@ -1369,6 +1425,26 @@ nav div a:not(.bt):hover:after,nav div a[aria-current]:after {
   background:linear-gradient(170deg,#3175BD,var(--azul) 55%,#2866A8);
 }
 
+.dest .jan,.dois .jan {
+  position:relative;
+}
+
+.dest .jan:after,.dois .jan:after {
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  background:radial-gradient(340px circle at var(--jx,50%) var(--jy,0),rgba(255,255,255,.2),transparent);
+  box-shadow:inset 0 0 0 1px rgba(156,195,236,.4);
+  opacity:0;
+  transition:opacity .4s;
+  pointer-events:none;
+}
+
+.dest:hover .jan:after,.dois>div:hover .jan:after {
+  opacity:1;
+}
+
 form,.ok {
   box-shadow:0 30px 80px -20px rgba(6,16,30,.65);
 }
@@ -1378,7 +1454,7 @@ form,.ok {
 .bt {
   position:relative;
   overflow:hidden;
-  transition:background .2s,box-shadow .3s,translate .3s var(--curva),scale .2s;
+  transition:background .2s,box-shadow .3s,translate .3s var(--curva),scale var(--t-medio) var(--mola);
 }
 
 .bt:after {
@@ -1390,6 +1466,16 @@ form,.ok {
   width:50%;
   background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);
   transform:translateX(-130%) skewX(-18deg);
+  pointer-events:none;
+}
+
+.bt:before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:radial-gradient(110px circle at var(--x,50%) var(--y,50%),rgba(156,195,236,.42),transparent);
+  opacity:0;
+  transition:opacity .3s;
   pointer-events:none;
 }
 
@@ -1412,6 +1498,29 @@ form,.ok {
   background-size:100% 2px,100% 2px;
 }
 
+/* O card inteiro leva ao projeto; o link continua sendo um só */
+
+.dois>div {
+  position:relative;
+}
+
+.dest>div:last-child {
+  position:static;
+}
+
+.lk:before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+}
+
+.dest:has(.lk:focus-visible),.dois>div:has(.lk:focus-visible) {
+  outline:3px solid #6FA4DC;
+  outline-offset:6px;
+  border-radius:16px;
+}
+
 footer .r a {
   transition:color .2s;
 }
@@ -1426,7 +1535,20 @@ footer .r a:hover {
 }
 
 input,select,textarea {
-  transition:border-color .2s,background-color .2s;
+  transition:border-color var(--t-rapido),background-color var(--t-rapido),box-shadow var(--t-medio);
+}
+
+form label {
+  transition:color var(--t-rapido);
+}
+
+.cp:focus-within label {
+  color:var(--claro);
+}
+
+input:focus,select:focus,textarea:focus {
+  background-color:#22324A;
+  box-shadow:0 10px 30px -10px rgba(43,108,176,.8);
 }
 
 input:hover,select:hover,textarea:hover {
@@ -1471,6 +1593,9 @@ details[open] summary:after {
 }
 
 @media(hover:hover) {
+  .bt:hover:before {
+    opacity:1;
+  }
   .abre:hover {
     background:rgba(255,255,255,.12);
   }
@@ -1489,6 +1614,13 @@ details[open] summary:after {
 }
 
 @media(max-width:1180px) {
+  :root {
+    --recuo:28px;
+  }
+  #como {
+    padding-top:40px;
+    scroll-margin-top:70px;
+  }
   .topo .c {
     padding-top:197px;
   }
@@ -1510,6 +1642,14 @@ details[open] summary:after {
 }
 
 @media(max-width:760px) {
+  :root {
+    --dist:32px;
+    --recuo:14px;
+  }
+  #como {
+    padding-top:20px;
+    scroll-margin-top:80px;
+  }
   .topo nav {
     --sobe:-8px;
   }
@@ -1531,6 +1671,72 @@ details[open] summary:after {
   }
 }
 
+/* Anel que acompanha o cursor. O cursor do sistema continua visível e é
+   ele que clica; o anel só mostra o que dá para usar. */
+
+.anel {
+  position:fixed;
+  z-index:30;
+  top:0;
+  left:0;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity .25s;
+}
+
+.anel.on {
+  opacity:1;
+}
+
+.anel i {
+  display:grid;
+  place-items:center;
+  width:72px;
+  height:72px;
+  margin:-36px 0 0 -36px;
+  border-radius:50%;
+  scale:.42;
+  box-shadow:inset 0 0 0 3.5px var(--claro);
+  transition:scale var(--t-medio) var(--curva),background var(--t-rapido),box-shadow var(--t-rapido),opacity var(--t-rapido);
+}
+
+.anel svg {
+  width:26px;
+  opacity:0;
+  scale:.4;
+  transition:opacity var(--t-rapido),scale var(--t-medio) var(--mola);
+}
+
+.anel[data-fundo=claro] i {
+  box-shadow:inset 0 0 0 3.5px var(--azul);
+}
+
+.anel[data-tipo=clica] i {
+  scale:.8;
+  background:rgba(156,195,236,.16);
+  box-shadow:inset 0 0 0 2px var(--claro);
+}
+
+.anel[data-tipo=abre] i {
+  scale:1;
+  background:var(--azul);
+  box-shadow:0 10px 30px rgba(4,10,18,.5);
+}
+
+.anel[data-tipo=abre] svg {
+  opacity:1;
+  scale:1;
+}
+
+.anel[data-tipo=campo] i {
+  scale:.1;
+  opacity:0;
+}
+
+.anel.aperta i {
+  scale:.6;
+}
+
 /* Estados de entrada: o script só marca o que ainda está fora da tela */
 
 .rv {
@@ -1543,13 +1749,17 @@ details[open] summary:after {
   }
 }
 
+/* Movimento reduzido: nada se desloca, o conteúdo só clareia */
+
 @media(prefers-reduced-motion:reduce) {
   html {
     scroll-behavior:auto;
   }
   *,*:before,*:after {
-    transition-duration:.01ms!important;
-    transition-delay:0s!important;
+    transition-property:color,background-color,border-color,opacity!important;
+  }
+  .rv.on {
+    animation:surge .5s both;
   }
 }
 
@@ -1561,7 +1771,7 @@ details[open] summary:after {
     clip-path:inset(-.1em -.2em -.16em);
   }
   .ln>span {
-    animation:linha .95s var(--curva) both;
+    animation:linha 1.1s var(--curva) both;
   }
   .ln:nth-child(2)>span {
     animation-delay:.07s;
@@ -1597,10 +1807,10 @@ details[open] summary:after {
     --inc:-297px;
   }
   .j1 {
-    animation:janela 1.2s .1s var(--curva) backwards;
+    animation:janela 1.5s .1s var(--curva) backwards,flutua 9s 1.6s var(--vai-vem) infinite;
   }
   .j2 {
-    animation:janela 1.2s .22s var(--curva) backwards;
+    animation:janela 1.5s .25s var(--curva) backwards,flutua 7s 1.75s var(--vai-vem) infinite reverse;
   }
 
   /* Luz que atravessa a faixa azul */
@@ -1608,20 +1818,29 @@ details[open] summary:after {
   .luz:before {
     animation:luz 11s 1.8s ease-in-out infinite;
   }
-  .leve .luz:before,.fora .luz:before {
+  .fora .luz:before,.fora .jan {
     animation-play-state:paused;
+  }
+  .leve .luz:before,.leve .cena .jan {
+    animation:none;
   }
 
   /* Rolagem */
 
   .rv.on {
-    animation:sobe .9s var(--d,0s) var(--curva) both;
+    animation:var(--rv,sobe) var(--t-longo) var(--d,0s) var(--curva) both;
   }
-  .rv.titulo.on {
-    animation:titulo 1s var(--d,0s) var(--curva) both;
+  .rv.placa {
+    --rv:placa;
   }
-  .rv.placa.on {
-    animation:placa 1.1s var(--d,0s) var(--curva) both;
+  .rv.desce {
+    --rv:desce;
+  }
+  .rv.direita {
+    --rv:direita;
+  }
+  .rv.surge {
+    --rv:surge;
   }
   .rv.degrau.on {
     animation:degrau 1.2s var(--d,0s) var(--curva) both;
@@ -1629,15 +1848,60 @@ details[open] summary:after {
   .rv.degrau.on>* {
     animation:sobe .75s calc(var(--d,0s) + .4s) var(--curva) both;
   }
+
+  /* Títulos sobem palavra por palavra; o parágrafo clareia em sequência */
+
+  .rv.titulo.on,.rv.frase.on {
+    opacity:1;
+    animation:none;
+  }
+  .pl {
+    display:inline-block;
+    clip-path:inset(-.1em -.2em -.16em);
+  }
+  .pl>span {
+    display:inline-block;
+    animation:palavra var(--t-longo) calc(var(--d,0s) + var(--i)*var(--passo-palavra)) var(--curva) both;
+  }
+  .frase .pl {
+    clip-path:none;
+  }
+  .frase .pl>span {
+    animation:sobe-pouco .7s calc(var(--d,0s) + var(--i)*.022s) var(--curva) both;
+  }
+
+  /* A imagem assenta dentro da janela enquanto o card chega */
+
+  .rv.placa.on .tela img {
+    animation:assenta 1.6s var(--d,0s) var(--curva) both;
+  }
+
+  /* Ícones: entram e mexem a parte azul, na chegada e no hover */
+
+  .ic {
+    overflow:visible;
+  }
+  .ic path {
+    transform-box:fill-box;
+  }
   .rv.on .ic {
-    animation:icone .9s calc(var(--d,0s) + .1s) var(--curva) both;
+    animation:icone .9s calc(var(--d,0s) + .1s) var(--mola) both;
+  }
+  .tres>div:nth-child(1) path+path {
+    transform-origin:0 50%;
+  }
+  .tres>.on:nth-child(1) path+path {
+    animation:estica .9s calc(var(--d,0s) + .5s) var(--curva) both;
+  }
+  .tres>.on:nth-child(2) path+path {
+    animation:encaixa .9s calc(var(--d,0s) + .5s) var(--mola) both;
+  }
+  .tres>.on:nth-child(3) path+path {
+    animation:fala .9s calc(var(--d,0s) + .5s) var(--vai-vem);
   }
 
   /* Respostas ao mouse e ao toque */
 
-  .bt:active {
-    scale:.98;
-  }
   .ok {
     animation:placa .7s var(--curva);
   }
@@ -1660,8 +1924,11 @@ details[open] summary:after {
     animation-delay:.22s;
   }
 
-  .ic,.jan,.tela img,.fases li {
+  .ic,.jan,.tela img,.fases li,.dest,.dois>div {
     transition:translate .6s var(--curva),scale .8s var(--curva),box-shadow .5s;
+  }
+  summary {
+    transition:color var(--t-rapido),translate var(--t-medio) var(--curva);
   }
   .tela img {
     transform-origin:50% 0;
@@ -1669,42 +1936,52 @@ details[open] summary:after {
 
   @media(hover:hover) {
     .bt:hover {
-      translate:0 -2px;
+      scale:var(--escala-hover);
+    }
+    summary:hover {
+      translate:8px 0;
     }
     .bt:hover:after {
       transform:translateX(230%) skewX(-18deg);
       transition:transform .8s var(--curva);
     }
     .bt:hover svg {
-      translate:2px 0;
+      translate:3px -1px;
+    }
+    .tres>div:nth-child(1):hover path+path {
+      animation:estica .7s var(--curva);
+    }
+    .tres>div:nth-child(2):hover path+path {
+      animation:encaixa .7s var(--mola);
+    }
+    .tres>div:nth-child(3):hover path+path {
+      animation:fala .7s var(--vai-vem);
     }
     #menu .ls a:hover {
       padding-left:10px;
     }
     .tres>div:hover .ic {
-      translate:0 -6px;
+      translate:0 var(--sobe-hover);
     }
     .dest:hover .jan,.dois>div:hover .jan {
-      translate:0 -6px;
+      translate:0 var(--sobe-hover);
       box-shadow:0 30px 60px -18px rgba(4,10,18,.9);
     }
     .dest:hover .tela img,.dois>div:hover .tela img {
-      scale:1.03;
+      scale:var(--escala-hover);
     }
     .fases li:hover {
-      translate:0 -6px;
+      translate:0 var(--sobe-hover);
     }
   }
 
-  /* Profundidade do topo: o script move --mx e --my entre -1 e 1 */
+  /* Toque e clique */
 
-  @media(hover:hover) and (min-width:901px) {
-    .j1 {
-      transform:translate3d(calc(var(--mx,0)*-7px),calc(var(--my,0)*-5px),0);
-    }
-    .j2 {
-      transform:translate3d(calc(var(--mx,0)*-18px),calc(var(--my,0)*-12px),0);
-    }
+  .bt:active {
+    scale:var(--escala-toque);
+  }
+  .dest:has(.lk:active),.dois>div:has(.lk:active) {
+    scale:.985;
   }
 
   @supports(animation-timeline:scroll()) {
@@ -1713,8 +1990,28 @@ details[open] summary:after {
       animation-timeline:scroll(root);
       animation-range:0 900px;
     }
+    .topo nav:after {
+      animation:progresso linear both;
+      animation-timeline:scroll(root);
+    }
     #contato {
       view-timeline:--contato block;
+    }
+
+    /* As faixas claras e azuis chegam recuadas e se abrem até as bordas */
+
+    html:not(.leve) :is(#sobre,#contato) {
+      animation:abre-faixa linear both;
+      animation-timeline:view();
+      animation-range:cover 0% cover 32%;
+    }
+
+    /* O conteúdo se recolhe quando já está quase fora da tela */
+
+    html:not(.leve) :is(#servicos,#projetos,#como,#sobre,#duvidas)>.w {
+      animation:sai linear forwards;
+      animation-timeline:view();
+      animation-range:exit 65% exit 100%;
     }
     #contato .v {
       animation:deriva linear both;
@@ -1777,7 +2074,7 @@ details[open] summary:after {
 @keyframes sobe {
   from {
     opacity:0;
-    translate:0 28px;
+    translate:0 var(--dist);
   }
   to {
     opacity:1;
@@ -1785,24 +2082,102 @@ details[open] summary:after {
   }
 }
 
-@keyframes titulo {
+@keyframes desce {
   from {
     opacity:0;
-    translate:0 36px;
-    clip-path:inset(-10% -5% 100%);
+    translate:0 calc(var(--dist)*-.6);
   }
   to {
     opacity:1;
     translate:0 0;
-    clip-path:inset(-10% -5% -20%);
+  }
+}
+
+@keyframes direita {
+  from {
+    opacity:0;
+    translate:calc(var(--dist)*1.4) 0;
+  }
+  to {
+    opacity:1;
+    translate:0 0;
+  }
+}
+
+@keyframes palavra {
+  from {
+    translate:0 125%;
+  }
+}
+
+@keyframes sobe-pouco {
+  from {
+    opacity:0;
+    translate:0 10px;
+  }
+}
+
+@keyframes assenta {
+  from {
+    scale:1.18;
+  }
+}
+
+@keyframes flutua {
+  50% {
+    translate:0 -12px;
+  }
+}
+
+@keyframes estica {
+  from {
+    scale:0 1;
+  }
+}
+
+@keyframes encaixa {
+  from {
+    translate:14px -14px;
+    scale:.7;
+  }
+}
+
+@keyframes fala {
+  30% {
+    translate:0 -8px;
+  }
+  60% {
+    translate:0 3px;
+  }
+}
+
+@keyframes progresso {
+  to {
+    scale:1 1;
+  }
+}
+
+@keyframes abre-faixa {
+  from {
+    clip-path:inset(0 var(--recuo) 0 var(--recuo) round 36px 36px 0 0);
+  }
+  to {
+    clip-path:inset(0 0 0 0 round 0);
+  }
+}
+
+@keyframes sai {
+  to {
+    opacity:.2;
+    scale:.97;
   }
 }
 
 @keyframes placa {
   from {
     opacity:0;
-    translate:0 44px;
-    scale:.965;
+    translate:0 calc(var(--dist)*1.5);
+    scale:.92;
   }
   to {
     opacity:1;
@@ -1838,8 +2213,9 @@ details[open] summary:after {
 @keyframes janela {
   from {
     opacity:.15;
-    translate:50px 90px;
-    scale:.94;
+    translate:70px 120px;
+    scale:.9;
+    transform:perspective(1100px) rotateX(24deg) rotateY(-18deg);
   }
 }
 
