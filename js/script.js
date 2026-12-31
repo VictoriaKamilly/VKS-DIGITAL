@@ -54,84 +54,87 @@ const secao=new IntersectionObserver(es=>{es.forEach(e=>{const a=links.find(l=>l
 document.querySelectorAll('section[id]').forEach(s=>secao.observe(s));
 
 // ---- Entrada durante a rolagem ----
+// Cada tipo e uma animacao de transform e opacity, que roda na placa de video.
+// Terminada, some sem deixar rastro: nada e redesenhado e nada salta.
+const css=getComputedStyle(raiz),valor=n=>css.getPropertyValue(n).trim(),segundos=n=>parseFloat(valor(n))*1000;
+const curva=valor('--curva'),longo=segundos('--t-longo'),intervalo=segundos('--passo'),dist=parseFloat(valor('--dist'));
+const de={
+ sobe:()=>`translateY(${dist}px)`,
+ direita:()=>`translateX(${dist}px)`,
+ placa:()=>`perspective(1200px) translateY(${dist*1.6}px) rotateX(10deg) scale(.95)`,
+ janela:()=>`perspective(1000px) translateY(${dist}px) rotateY(-14deg) scale(.92)`,
+ degrau:el=>`translateY(${dist*(1+[...el.parentNode.children].indexOf(el)*.8)}px)`
+};
 const entradas={
  titulo:'section h2',
- frase:'#sobre p',
- placa:'.dest,.dest .jan,.dois>div,#pedido',
+ placa:'.dest,.dois>div,#pedido',
+ janela:'.dest .jan',
  degrau:'.fases li',
  direita:'.dest>div:last-child>*,details',
- desce:'#pedido .cp',
- surge:'#pedido .bt',
- sobe:'.tres>div,#contato .w>div:first-child>:not(h2)'
+ sobe:'.tres>div,#sobre p,#contato .w>div:first-child>:not(h2)'
 };
-// Separa o texto em palavras so durante a animacao; depois volta ao original
-function separa(el){const texto=el.textContent;el.textContent='';
- texto.split(' ').forEach((p,i)=>{const fora=document.createElement('span'),dentro=document.createElement('span');
-  fora.className='pl';dentro.textContent=p;dentro.style.setProperty('--i',i);fora.append(dentro);el.append(i?' ':'',fora)});
- return ()=>{el.textContent=texto}}
+const move=(el,quadros,delay,duration=longo)=>el.animate(quadros,{duration,delay,easing:curva,fill:'backwards'});
 function revela(el,ordem){
- const volta=!calmo&&el.matches('.titulo,.frase')?separa(el):null;
- el.style.setProperty('--d',`calc(var(--passo)*${Math.min(ordem,6)})`);el.classList.add('on');
- const limpa=()=>{el.classList.remove('rv','on',...Object.keys(entradas));el.style.removeProperty('--d');volta?.()};
- Promise.all(el.getAnimations({subtree:true}).filter(a=>a.timeline===document.timeline&&a.effect.getComputedTiming().iterations!==Infinity).map(a=>a.finished)).then(limpa,limpa)}
+ const espera=Math.min(ordem,6)*intervalo,tipo=el.dataset.entra;el.classList.remove('rv');
+ if(calmo){move(el,{opacity:[0,1]},0,300);return}
+ if(tipo==='titulo'){[...el.children].forEach((p,i)=>move(p.firstChild,{transform:['translateY(125%)','none']},espera+i*45));return}
+ move(el,{opacity:[0,1],transform:[de[tipo](el),'none']},espera,tipo==='placa'||tipo==='janela'?longo*1.2:longo);
+ if(tipo==='placa'||tipo==='janela'){const i=el.querySelector('.tela img');if(i&&!i.dataset.ok){i.dataset.ok=1;move(i,{transform:['scale(1.14)','none']},espera,longo*1.6)}}
+ const ic=el.querySelector('.ic');if(ic)move(ic,{transform:['rotate(-20deg) scale(.4)','none']},espera+120)}
 const mostra=new IntersectionObserver(es=>{
  es.filter(e=>!e.isIntersecting&&e.boundingClientRect.bottom<0).forEach(e=>{mostra.unobserve(e.target);e.target.classList.remove('rv')});
  es.filter(e=>e.isIntersecting).sort((a,b)=>a.target.compareDocumentPosition(b.target)&4?-1:1)
   .forEach((e,i)=>{mostra.unobserve(e.target);revela(e.target,i)})
-},{threshold:.1,rootMargin:'0px 0px -6% 0px'});
-for(const tipo in entradas)document.querySelectorAll(entradas[tipo]).forEach(el=>{
- if(el.getBoundingClientRect().top<innerHeight*.9)return;el.classList.add('rv',tipo);mostra.observe(el)});
+},{rootMargin:'0px 0px -5% 0px'});
+// Primeiro mede tudo, depois marca tudo: o navegador calcula a pagina uma vez so
+const fila=Object.entries(entradas).flatMap(([tipo,s])=>[...document.querySelectorAll(s)].map(el=>({el,tipo,topo:el.getBoundingClientRect().top}))).filter(i=>i.topo>innerHeight*.9);
+fila.forEach(({el,tipo})=>{el.dataset.entra=tipo;el.classList.add('rv');
+ if(tipo==='titulo'&&!calmo){const palavras=el.textContent.split(' ');el.textContent='';
+  palavras.forEach((p,i)=>{const fora=document.createElement('span'),dentro=document.createElement('span');fora.className='pl';dentro.textContent=p;fora.append(dentro);el.append(i?' ':'',fora)})}
+ mostra.observe(el)});
 // Quem navega pelo teclado nunca chega a um item ainda escondido
-document.addEventListener('focusin',e=>{for(let el=e.target.closest('.rv:not(.on)');el;el=el.parentElement.closest('.rv:not(.on)')){mostra.unobserve(el);el.classList.remove('rv')}});
+document.addEventListener('focusin',e=>{for(let el=e.target.closest('.rv');el;el=el.parentElement.closest('.rv')){mostra.unobserve(el);el.classList.remove('rv')}});
 
-// ---- Resposta ao mouse: um unico ouvinte e um unico quadro para tudo ----
+// Se o aparelho nao segura o movimento do topo, os efeitos continuos sao desligados
+if(!calmo&&!leve)setTimeout(()=>{let n=0,antes=0,lentos=0;const mede=t=>{if(document.hidden)return;if(n++&&t-antes>26)lentos++;antes=t;
+ if(n<45)requestAnimationFrame(mede);else if(lentos>18)raiz.classList.add('leve')};requestAnimationFrame(mede)},1500);
+
+// ---- Resposta ao mouse: cada elemento cuida de si, e a posicao dele e medida so na entrada ----
 if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!calmo){
- const molas=[];let quadro=0,antes=0;
+ const vivas=new Set();let quadro=0,antes=0;
  // Mola: leva x e y ate o alvo com aceleracao e parada naturais
- const mola=(forca,atrito,aplica)=>{const m={x:0,y:0,tx:0,ty:0,vx:0,vy:0,forca,atrito,aplica,parada:true};molas.push(m);return m};
- const leva=(m,x,y)=>{if(m.tx===x&&m.ty===y)return;m.tx=x;m.ty=y;m.parada=false;if(!quadro){antes=performance.now();quadro=requestAnimationFrame(anda)}};
- function anda(agora){let dt=Math.min(Math.max((agora-antes)/1000,.001),.05),viva=false;antes=agora;
-  const partes=Math.ceil(dt/.008);dt/=partes;
-  for(const m of molas){if(m.parada)continue;
-   for(let i=0;i<partes;i++){m.vx+=((m.tx-m.x)*m.forca-m.vx*m.atrito)*dt;m.vy+=((m.ty-m.y)*m.forca-m.vy*m.atrito)*dt;m.x+=m.vx*dt;m.y+=m.vy*dt}
-   if(Math.abs(m.tx-m.x)+Math.abs(m.ty-m.y)<.05&&Math.abs(m.vx)+Math.abs(m.vy)<.5){m.x=m.tx;m.y=m.ty;m.vx=m.vy=0;m.parada=true}else viva=true;
+ const mola=(forca,atrito,aplica)=>({x:0,y:0,tx:0,ty:0,vx:0,vy:0,forca,atrito,aplica});
+ const leva=(m,x,y)=>{m.tx=x;m.ty=y;vivas.add(m);if(!quadro){antes=performance.now();quadro=requestAnimationFrame(anda)}};
+ function anda(agora){const total=Math.min(Math.max((agora-antes)/1000,.001),.05),partes=Math.ceil(total/.008),dt=total/partes;antes=agora;
+  for(const m of vivas){for(let i=0;i<partes;i++){m.vx+=((m.tx-m.x)*m.forca-m.vx*m.atrito)*dt;m.vy+=((m.ty-m.y)*m.forca-m.vy*m.atrito)*dt;m.x+=m.vx*dt;m.y+=m.vy*dt}
+   if(Math.abs(m.tx-m.x)+Math.abs(m.ty-m.y)<.05&&Math.abs(m.vx)+Math.abs(m.vy)<.5){m.x=m.tx;m.y=m.ty;m.vx=m.vy=0;vivas.delete(m)}
    m.aplica(m)}
-  quadro=viva?requestAnimationFrame(anda):0}
- const prende=(v,max)=>Math.max(-max,Math.min(max,v));
-
- // Anel do cursor
- const anel=document.createElement('div');anel.className='anel';anel.setAttribute('aria-hidden','true');
- anel.innerHTML='<i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M6 18L18 6M8 6H18V16"/></svg></i>';
- document.body.append(anel);
- const mAnel=mola(900,56,m=>{anel.style.transform=`translate3d(${m.x.toFixed(1)}px,${m.y.toFixed(1)}px,0)`});
+  quadro=vivas.size?requestAnimationFrame(anda):0}
+ // Mede na entrada e de novo se a pagina rolar; devolve a posicao do mouse de -1 a 1
+ let rolou=0;addEventListener('scroll',()=>rolou++,{passive:true});
+ function segue(el,anda,sai){let r,v=-1,ox=0,oy=0;
+  el.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;if(v!==rolou){r=el.getBoundingClientRect();v=rolou}
+   ox=e.clientX-r.left;oy=e.clientY-r.top;anda(ox/r.width*2-1,oy/r.height*2-1,ox,oy)});
+  el.addEventListener('pointerleave',()=>{v=-1;sai()})}
+ const px=v=>v.toFixed(2)+'px',gr=v=>v.toFixed(2)+'deg';
 
  // Botoes magneticos: so os que tem data-ima no HTML
- const imas=[...document.querySelectorAll('[data-ima]')].map(el=>({el,m:mola(210,17,m=>{el.style.transform=m.parada&&!m.x&&!m.y?'':`translate3d(${m.x.toFixed(2)}px,${m.y.toFixed(2)}px,0)`})}));
+ document.querySelectorAll('[data-ima]').forEach(el=>{const m=mola(320,20,m=>{el.style.transform=m.x||m.y?`translate3d(${px(m.x)},${px(m.y)},0)`:''});
+  segue(el,(x,y)=>leva(m,x*7,y*8),()=>leva(m,0,0))});
 
- // Janelas do topo em camadas e cards de projeto inclinados
- const camadas=[['.j1',.12,.05],['.j2',.3,.07]].map(([s,anda,gira])=>[$(s),anda,gira]);
- const mTopo=mola(60,15,m=>camadas.forEach(([el,anda,gira])=>{el.style.transform=`perspective(1100px) translate3d(${(-m.x*anda).toFixed(2)}px,${(-m.y*anda*.7).toFixed(2)}px,0) rotateX(${(-m.y*gira).toFixed(2)}deg) rotateY(${(m.x*gira).toFixed(2)}deg)`}));
- const cards=leve?[]:[...document.querySelectorAll('.dest,.dois>div')].map(el=>{const jan=el.querySelector('.jan');
-  return {el,jan,m:mola(130,18,m=>{jan.style.transform=m.parada&&!m.x&&!m.y?'':`perspective(1000px) rotateX(${(-m.y/10).toFixed(2)}deg) rotateY(${(m.x/10).toFixed(2)}deg)`})}});
+ // Janelas do topo em camadas
+ const j1=$('.j1'),j2=$('.j2'),camada=(el,m,a,g)=>{el.style.transform=`perspective(1100px) translate3d(${px(-m.x*a)},${px(-m.y*a*.7)},0) rotateX(${gr(-m.y*g)}) rotateY(${gr(m.x*g)})`};
+ const mTopo=mola(90,17,m=>{camada(j1,m,.12,.05);camada(j2,m,.3,.07)});
+ topo.addEventListener('pointermove',e=>{if(e.pointerType!=='touch'&&!raiz.classList.contains('leve'))leva(mTopo,(e.clientX/innerWidth*2-1)*100,(e.clientY/innerHeight*2-1)*100)});
+ topo.addEventListener('pointerleave',()=>leva(mTopo,0,0));
 
- const solta=()=>{anel.classList.remove('on');imas.forEach(i=>leva(i.m,0,0));cards.forEach(c=>leva(c.m,0,0));leva(mTopo,0,0)};
- addEventListener('pointermove',e=>{if(e.pointerType==='touch'||(!e.clientX&&!e.clientY))return;
-  const x=e.clientX,y=e.clientY,em=e.target instanceof Element?e.target:document.body,uso=em.closest('a,button,summary,select,label'),card=em.closest('.dest,.dois>div');
-  if(!leve){
-   if(!anel.classList.contains('on')){mAnel.x=mAnel.tx=x;mAnel.y=mAnel.ty=y;mAnel.aplica(mAnel);anel.classList.add('on')}
-   leva(mAnel,x,y);
-   anel.dataset.tipo=em.closest('input,textarea,.guia a:not(.bt)')?'campo':uso?.matches('.lk')?'abre':uso?'clica':'';
-   anel.dataset.fundo=em.closest('#sobre')?'claro':'';
-   leva(mTopo,...(em.closest('.topo')?[(x/innerWidth*2-1)*100,(y/innerHeight*2-1)*100]:[0,0]))}
-  imas.forEach(({el,m})=>{const r=el.getBoundingClientRect(),dx=x-(r.left+r.width/2-m.x),dy=y-(r.top+r.height/2-m.y);
-   const perto=r.width&&(!uso||uso===el)&&Math.abs(dx)<r.width/2+36&&Math.abs(dy)<r.height/2+36;
-   leva(m,perto?prende(dx*.09,7):0,perto?prende(dy*.3,10):0)});
-  cards.forEach(c=>{if(c.el!==card){leva(c.m,0,0);return}
-   const r=c.el.getBoundingClientRect(),px=(x-r.left)/r.width,py=(y-r.top)/r.height;leva(c.m,(px*2-1)*60,(py*2-1)*50);
-   c.jan.style.setProperty('--jx',px*100+'%');c.jan.style.setProperty('--jy',py*100+'%')});
-  const luz=em.closest('.bt,.fases li,.dest');
-  if(luz){const r=luz.getBoundingClientRect();luz.style.setProperty('--x',x-r.left+'px');luz.style.setProperty('--y',y-r.top+'px')}
- },{passive:true});
- addEventListener('pointerdown',()=>anel.classList.add('aperta'));addEventListener('pointerup',()=>anel.classList.remove('aperta'));
- raiz.addEventListener('mouseleave',solta);addEventListener('blur',solta);
+ // Cards de projeto: a janela inclina, e os que tem link mostram o disco com a seta
+ document.querySelectorAll('.dest,.dois>div').forEach(el=>{const jan=el.querySelector('.jan');let disco;
+  const m=mola(220,22,m=>{jan.style.transform=m.x||m.y?`perspective(1000px) rotateX(${gr(-m.y)}) rotateY(${gr(m.x)})`:''});
+  if(el.querySelector('.lk')){disco=document.createElement('div');disco.className='disco';disco.setAttribute('aria-hidden','true');
+   disco.innerHTML='<i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M6 18L18 6M8 6H18V16"/></svg></i>';el.prepend(disco);
+   el.addEventListener('pointerdown',()=>disco.classList.add('aperta'));addEventListener('pointerup',()=>disco.classList.remove('aperta'))}
+  segue(el,(x,y,ox,oy)=>{if(!raiz.classList.contains('leve'))leva(m,x*6,y*5);
+   if(disco){disco.style.transform=`translate3d(${px(ox)},${px(oy)},0)`;disco.classList.add('on')}},
+   ()=>{leva(m,0,0);disco?.classList.remove('on')})});
 }
