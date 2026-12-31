@@ -98,6 +98,11 @@ document.addEventListener('focusin',e=>{for(let el=e.target.closest('.rv');el;el
 // Ao chegar com Tab, o campo aparece inteiro (o navegador so garante a primeira linha do texto)
 document.addEventListener('keyup',e=>{if(e.key==='Tab'&&e.target.matches('textarea'))e.target.scrollIntoView({block:'nearest'})});
 
+// Botao que pausa o movimento continuo do topo. Aparece depois da entrada das janelas
+const pausar=$('.pausar');
+pausar.addEventListener('click',()=>{const on=raiz.classList.toggle('pausa');pausar.setAttribute('aria-pressed',on)});
+if(!calmo&&!leve)setTimeout(()=>{pausar.hidden=false},1700);
+
 // Se o aparelho nao segura o movimento do topo, os efeitos continuos sao desligados
 if(!calmo&&!leve)setTimeout(()=>{let n=0,antes=0,lentos=0;const mede=t=>{if(document.hidden)return;if(n++&&t-antes>26)lentos++;antes=t;
  if(n<45)requestAnimationFrame(mede);else if(lentos>18)raiz.classList.add('leve')};requestAnimationFrame(mede)},1500);
