@@ -1627,6 +1627,23 @@ details[open] summary:after {
   scale:.85;
 }
 
+/* Enquanto o disco aparece, ele é o cursor */
+
+.dest:has(.disco.on) .lk,.dois>div:has(.disco.on) .lk {
+  cursor:none;
+}
+
+/* As janelas são ilustrações e o card sem link não abre nada: seta comum, nunca o cursor de texto */
+
+.jan,.dois>div {
+  cursor:default;
+}
+
+.jan {
+  -webkit-user-select:none;
+  user-select:none;
+}
+
 /* Menu do celular */
 
 #menu {
